@@ -20,7 +20,7 @@ For each route the info panel shows:
 | Distance | km, statute miles and nautical miles (spherical Earth, R = 6371 km) |
 | Initial and final heading | True bearing at departure and at arrival |
 | Midpoint | Latitude and longitude halfway along the route |
-| Highest latitude | Poleward extent of the great circle between the two airports |
+| Max latitude | Farthest latitude from the equator actually reached along the route (N or S) |
 | Est. flight time | Rough figure: cruise at 850 km/h plus 30 minutes |
 
 ## Running locally
@@ -44,9 +44,10 @@ Distances use a spherical Earth, so they can differ from ellipsoidal (WGS84) fig
 
 ## Version
 
-Current version: **v1.1** (2026-12-06). The version also appears at the bottom right of the app.
+Current version: **v1.2** (2026-12-06). The version also appears at the bottom right of the app.
 
 ### Changelog
 
+- **v1.2**: Fixed "highest latitude", which reported the peak of the whole great circle instead of the peak along the route (e.g. LHR to CPT now shows 51.5°N). Renamed to "Max latitude".
 - **v1.1**: Fixed land fill when zoomed in or when the route is near the center of the view; added version label.
 - **v1.0**: First release.

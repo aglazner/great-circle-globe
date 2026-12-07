@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Great-Circle Globe v1.1 (2026-12-06) -->
+<!-- Great-Circle Globe v1.2 (2026-12-06) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Great-Circle Globe</title>
 <style>
@@ -55,7 +55,7 @@ canvas.drag{cursor:grabbing}
     <canvas id="cv"></canvas>
     <div id="msg"></div>
     <div id="info"></div>
-    <div id="hint">Drag to rotate · scroll or pinch to zoom<br><span id="ver">v1.1 · 2026-12-06</span></div>
+    <div id="hint">Drag to rotate · scroll or pinch to zoom<br><span id="ver">v1.2 · 2026-12-06</span></div>
   </div>
 </div>
 <script>
@@ -205,18 +205,19 @@ function updateInfo(){
   if(from===to){el.innerHTML='<h2>Pick two different airports</h2>';return}
   var d=dist(from,to),km=d*R,b1=bearing(from,to),b2=(bearing(to,from)+180)%360;
   var mid=interp(from,to,.5);
-  var s=Math.abs(Math.sin(b1*rad)*Math.cos(from.lat*rad));
-  var vlat=s>=1?0:Math.acos(s)/rad;
-  var north=Math.max(from.lat,to.lat)>=-Math.max(-from.lat,-to.lat)?0:0;
+  // poleward-most latitude actually reached along the route (sampled; endpoints included)
+  var ext=from.lat;
+  for(var qi=0;qi<=720;qi++){var pl=interp(from,to,qi/720)[1];if(Math.abs(pl)>Math.abs(ext))ext=pl}
+  if(Math.abs(to.lat)>Math.abs(ext))ext=to.lat;
   var hrs=km/850+.5,h=Math.floor(hrs),m=Math.round((hrs-h)*60);if(m===60){h++;m=0}
   function row(k,v){return'<span class="k">'+k+'</span><span class="v">'+v+'</span>'}
-  var hemi=(mid[1]>=0)?'N':'S';
+  
   el.innerHTML='<h2>'+from.iata+' → '+to.iata+'</h2>'+
     row('Distance',fmt(km)+' km · '+fmt(km/1.609344)+' mi · '+fmt(km/1.852)+' nm')+
     row('Initial heading',Math.round(b1)+'° '+compass(b1))+
     row('Final heading',Math.round(b2)+'° '+compass(b2))+
     row('Midpoint',fmtLat(mid[1])+', '+fmtLon(mid[0]))+
-    row('Highest latitude',vlat.toFixed(1)+'° '+hemi)+
+    row('Max latitude',fmtLat(ext))+
     row('Est. flight time','~'+h+' h '+m+' min');
 }
 
